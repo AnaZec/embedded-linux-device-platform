@@ -1,0 +1,7 @@
+[Unit]
+Description=Record Raspberry Pi temperature
+
+[Service]
+Type=oneshot
+User=ana
+ExecStart=/opt/device-platform/current/pi-temperature

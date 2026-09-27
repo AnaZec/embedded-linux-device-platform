@@ -1,0 +1,10 @@
+[Unit]
+Description=Record Raspberry Pi temperature every minute
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=60s
+Unit=pi-temperature.service
+
+[Install]
+WantedBy=timers.target
