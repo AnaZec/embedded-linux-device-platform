@@ -4,7 +4,7 @@
 
 Raspberry Pi firmware → U-Boot → extlinux configuration → Linux kernel, initramfs and device tree → Debian root filesystem.
 
-The working system currently uses Raspberry Pi firmware to start Linux directly. Its `/boot/firmware/config.txt` does not select `u-boot.bin`.
+On 27 September 2026, the Pi booted with kernel=u-boot-hdmi.bin and enable_uart=1 under [all] in /boot/firmware/config.txt. The earlier direct-boot configuration is saved as config.txt.working.
 
 ## Build and handoff files
 
@@ -25,19 +25,18 @@ A diagnostic U-Boot build was also tried with a boot command intended to save a 
 
 Persistent Linux journaling was enabled, but it cannot show U-Boot's early output. There was no HDMI or 3.3 V UART console attached during these attempts.
 
-## What is still unknown
+## Successful hardware boot
 
-The observed SSH failure does not locate the stopping point. Possibilities include firmware loading, U-Boot initialization, storage discovery, reading extlinux, Linux startup, or network startup. No one of these has been established as the cause.
+With an HDMI monitor attached, the Pi reached Debian's local login and accepted SSH. The firmware configuration selected `u-boot-hdmi.bin`. Linux reported this command line:
 
-The Pi was recovered by restoring the backed-up working `config.txt` on the SD card. Debian and SSH worked again. The U-Boot binary may remain on the boot partition, but the working `config.txt` does not select it.
+`console=ttyS0,115200 console=tty1 root=PARTUUID=f96b5b3b-02 rootfstype=ext4 rootwait rw cfg80211.ieee80211_regdom=RS`
 
-## Next controlled test
+It matches the `APPEND` line in `extlinux/extlinux.conf`, providing strong evidence that U-Boot read the extlinux configuration and started Linux. The U-Boot banner was not captured, so this result does not identify why the earlier attempts failed.
 
-Capture an early console before another boot switch. Record:
+The `pi-temperature.timer` was active after boot. This boot's journal recorded successful runs of the C++ application, reporting the Pi 3 Model B model, temperature and uptime.
 
-1. Whether U-Boot prints its banner.
-2. Whether it detects the SD card and finds `extlinux/extlinux.conf`.
-3. Whether it loads the named kernel, initramfs and device tree.
-4. Whether Linux starts and uses the intended root partition.
+## Emulator result and remaining uncertainty
 
-Keep the working `config.txt` backup available for recovery. A successful U-Boot build on the laptop is a build result; a successful Pi boot requires observing the hardware handoff.
+QEMU 8.2.2 was tried with the `raspi3b` machine and both the U-Boot binary and ELF. Neither emulated serial port produced output. That result did not predict the physical Pi boot.
+
+The successful physical boot used `enable_uart=1`. We have not established whether its absence caused the earlier failures. No U-Boot banner or early console transcript was captured.
