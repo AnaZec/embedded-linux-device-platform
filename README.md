@@ -1,5 +1,4 @@
-# Embedded Linux Device Platform 
-# [Raspberry Pi 3 Model B]
+# Embedded Linux Device Platform [Raspberry Pi 3 Model B]
 
 A Raspberry Pi 3 Model B platform project covering an ARM64 cross-build, a locally built U-Boot bootloader, Linux, a C++ device probe managed by systemd, and versioned application deployment with rollback.
 
