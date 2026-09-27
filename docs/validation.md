@@ -77,3 +77,17 @@ sudo bash ~/verify-rollback-on-pi.sh \
 The test expects the bad deployment to fail. It checks that `current` returns to its original release, the old systemd service runs, and the timer is active.
 
 Observed on 2026-09-27 at 19:14:31: the candidate exited with code 42, rollback succeeded, and the test printed `PASS: bad release rejected, old release runs, timer active`.
+
+## Repeated U-Boot boot — 27 September 2026
+
+The Pi reached Debian and accepted SSH after a second reboot with
+`enable_uart=1` and `kernel=u-boot-hdmi.bin` in the firmware configuration.
+Linux again received the command line from the extlinux `APPEND` entry:
+
+`console=ttyS0,115200 console=tty1 root=PARTUUID=f96b5b3b-02 rootfstype=ext4 rootwait rw cfg80211.ieee80211_regdom=RS`
+
+`systemctl is-active pi-temperature.timer` returned `active`. This boot's
+journal recorded a successful v2 probe run with the Pi 3 Model B model,
+temperature, and uptime. The U-Boot banner was not captured in this record;
+the boot path is supported by the firmware configuration and matching Linux
+command line.
