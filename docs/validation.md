@@ -55,3 +55,25 @@ The `current` target before and after the failed deployment was the same release
 ## Scope of the recovery guarantee
 
 The script rolls back when its immediate systemd health check fails and it is still running. Recovery after a power loss during deployment and longer-term health monitoring have not been tested.
+## Repeatable rollback test
+
+**Laptop:** build the deliberately failing ARM64 program and copy it with the test and deploy scripts:
+
+```bash
+aarch64-linux-gnu-g++ -std=c++17 -Wall -Wextra \
+  -o build/pi-temperature-fail tests/failing-release.cpp
+scp build/pi-temperature-fail deploy/install-on-pi.sh \
+  tests/verify-rollback-on-pi.sh ana@rpi3-lab.lan:/home/ana/
+ssh ana@rpi3-lab.lan
+```
+
+**Pi:** run the integration test:
+
+```bash
+sudo bash ~/verify-rollback-on-pi.sh \
+  ~/install-on-pi.sh ~/pi-temperature-fail
+```
+
+The test expects the bad deployment to fail. It checks that `current` returns to its original release, the old systemd service runs, and the timer is active.
+
+Observed on 2026-09-27 at 19:14:31: the candidate exited with code 42, rollback succeeded, and the test printed `PASS: bad release rejected, old release runs, timer active`.
